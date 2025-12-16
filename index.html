@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rest Games</title>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary-accent: #ff003c;
+            --dark-bg: #050505;
+            --text-light: #ffffff;
+            --header-height: 80px;
+            --footer-height: 70px;
+            --anim-speed: 0.85s;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: var(--dark-bg);
+            color: var(--text-light);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        header {
+            height: var(--header-height);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #000;
+            z-index: 20;
+            border-bottom: 2px solid #222;
+            flex-shrink: 0;
+        }
+
+        .logo-img {
+            height: 60px;
+            width: auto;
+            filter: drop-shadow(0 0 10px rgba(255, 0, 60, 0.5));
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        .logo-img:hover { transform: scale(1.05); }
+
+        .game-container {
+            height: calc(100vh - var(--header-height) - var(--footer-height));
+            width: 100%;
+            display: flex;
+            background: #000;
+        }
+
+        .panel {
+            position: relative;
+            flex: 1;
+            cursor: pointer;
+            transition: flex var(--anim-speed) cubic-bezier(0.25, 1, 0.5, 1);
+            border-right: 1px solid #1a1a1a;
+            border-left: 1px solid #1a1a1a;
+            transform: skewX(-5deg);
+            margin: 0 -10px;
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding-top: 60px;
+            overflow: hidden;
+        }
+
+        .panel-bg {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            transform: skewX(5deg) scale(1.2);
+            background-size: cover;
+            background-position: center;
+            transition: all var(--anim-speed) ease;
+            filter: grayscale(100%) brightness(0.4);
+        }
+
+        .panel-bg::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+        }
+
+        .panel:hover .panel-bg { filter: grayscale(0%) brightness(0.6); }
+
+        .panel.open {
+            flex: 40;
+            cursor: default;
+            z-index: 10;
+            border: none;
+            padding-top: 0;
+        }
+
+        .panel.open .panel-bg {
+            filter: grayscale(20%) brightness(0.3);
+            transform: skewX(0) scale(1);
+            width: 100vw;
+            left: 50%;
+            margin-left: -50vw;
+        }
+
+        .content {
+            position: relative;
+            z-index: 5;
+            transform: skewX(5deg);
+            text-align: center;
+            color: var(--text-light);
+            width: 90%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            transition: all var(--anim-speed) ease;
+        }
+
+        .panel.open .content {
+            transform: skewX(0);
+            justify-content: center;
+            padding-bottom: 50px;
+        }
+
+        .game-title {
+            font-family: 'Oswald', sans-serif;
+            font-weight: 700;
+            text-transform: uppercase;
+            text-shadow: 0 0 15px rgba(255, 0, 60, 0.8);
+            white-space: nowrap;
+            margin: 0;
+            transition: all var(--anim-speed) ease;
+        }
+
+        .panel:not(.open) .game-title {
+            font-size: 2rem;
+            color: #ddd;
+            transform: rotate(0deg);
+        }
+
+        .panel.open .game-title {
+            font-size: 4rem;
+            color: #fff;
+            margin-bottom: 2vh;
+        }
+
+        .details {
+            display: none;
+            width: 100%;
+            flex-direction: column;
+            align-items: center;
+            gap: 3vh;
+        }
+
+        .panel.open .details {
+            display: flex;
+            animation: fadeIn 0.8s forwards;
+            animation-delay: 0.3s;
+            opacity: 0;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .video-wrapper {
+            width: 100%;
+            max-width: 800px;
+            height: 40vh;
+            background: #000;
+            border: 2px solid #333;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+            flex-shrink: 0;
+        }
+        .video-wrapper iframe { width: 100%; height: 100%; border: none; }
+
+        .description {
+            font-size: 1.1rem;
+            line-height: 1.5;
+            max-width: 700px;
+            color: #eee;
+            background: rgba(0,0,0,0.6);
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary-accent);
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .download-links {
+            display: flex;
+            gap: 25px;
+            margin-top: 10px;
+        }
+
+        .download-links a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            color: #fff;
+            background: rgba(255, 0, 60, 0.8);
+            border: 2px solid var(--primary-accent);
+            padding: 15px 50px;
+            min-width: 200px;
+            font-family: 'Oswald', sans-serif;
+            font-weight: 700;
+            font-size: 1.1rem;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            gap: 8px;
+        }
+
+        .download-links a i {
+            font-size: 1.3rem;
+            margin: 0;
+        }
+
+        .download-links a:hover {
+            background: #fff;
+            color: var(--primary-accent);
+            box-shadow: 0 0 25px var(--primary-accent);
+            transform: translateY(-3px);
+        }
+
+        footer {
+            height: var(--footer-height);
+            background: #080808;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-top: 1px solid #222;
+            z-index: 20;
+            flex-shrink: 0;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.5);
+        }
+        .social-icons a {
+            color: #777; font-size: 1.5rem; margin: 0 20px; transition: all 0.3s;
+        }
+        .social-icons a:hover { color: var(--primary-accent); transform: scale(1.2); }
+
+        @media (max-width: 1400px) {
+            body {
+                overflow-y: auto;
+                height: auto;
+                display: block;
+            }
+            .game-container {
+                height: auto;
+                min-height: 80vh;
+                flex-direction: column;
+            }
+            header { position: sticky; top: 0; }
+
+            @media (min-width: 993px) {
+                .game-container { flex-direction: row; height: 650px; }
+                .panel.open { overflow-y: auto; }
+                .panel:not(.open) .game-title {
+                    transform: rotate(-90deg);
+                    font-size: 1.5rem;
+                }
+                .panel { align-items: center; padding-top: 0; }
+                .panel.open { align-items: flex-start; }
+            }
+        }
+
+        @media (max-width: 992px) {
+            .game-container { flex-direction: column; height: auto; }
+            .panel {
+                transform: skewX(0); margin: 0;
+                min-height: 120px;
+                border-bottom: 1px solid #222;
+                align-items: center;
+                padding-top: 0;
+            }
+            .panel-bg { transform: skewX(0); }
+            .panel.open { height: auto; flex: none; padding: 40px 0; }
+            .panel.open .panel-bg { position: absolute; margin-left: 0; width: 100%; transform: scale(1.1); }
+            .content { transform: skewX(0); justify-content: flex-start; padding-bottom: 0; }
+            .video-wrapper { height: 250px; }
+            .panel:not(.open) .game-title {
+                transform: rotate(0);
+                font-size: 1.8rem;
+            }
+            .panel.open .game-title { font-size: 2.5rem; margin-bottom: 20px; }
+            .description { -webkit-line-clamp: unset; max-width: 90%; }
+            .download-links a { padding: 12px 30px; min-width: auto; width: 100%; }
+            .download-links { flex-direction: column; width: 80%; gap: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header id="main-header">
+        <img src="rest_logo.png" alt="REST GAMES Logo" class="logo-img" onclick="closeAllPanels()">
+    </header>
+
+    <div class="game-container">
+
+        <div class="panel" id="panel1">
+            <div class="panel-bg" style="background-image: url('esc4pe.png');"></div>
+
+            <div class="content">
+                <div class="game-title">ESC4PE!</div>
+                <div class="details">
+                    <div class="video-wrapper">
+                        <iframe
+                            width="100%"
+                            height="100%"
+                            src="https://www.youtube.com/embed/-jPpU4PGc58"
+                            title="ESC4PE! TRAILER"
+                            frameborder="0"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            allowfullscreen>
+                        </iframe>
+                    </div>
+                    <p class="description">
+                        Karanlık bir atmosferde geçen indie kaçış oyunu.
+                        Tuzaklardan geç, ipuçlarını topla ve bu lanetli yerden kaçmanın yolunu bul.
+                        Yaratıkların seni yemesine izin verme.
+                    </p>
+                    <div class="download-links">
+                        <a href="https://store.steampowered.com/app/3618640/ESC4PE/"><i class="fab fa-steam"></i> STEAM</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel" id="panel2">
+            <div class="panel-bg" style="background-image: url('https://images.pexels.com/photos/356079/pexels-photo-356079.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1');"></div>
+
+            <div class="content">
+                <div class="game-title">PROJECT NULL</div>
+                <div class="details">
+                    <p class="description">
+                        Henüz geliştirme aşamasında.
+                    </p>
+                    <div class="download-links">
+                        <a href="#">GELİŞTİRİLİYOR</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <footer>
+        <div class="social-icons">
+            <a href="https://store.steampowered.com/curator/45544382-Rest-Games/" target="_blank"><i class="fab fa-steam"></i></a>
+            <a href="https://www.youtube.com/@restgamestudio" target="_blank"><i class="fab fa-youtube"></i></a>
+            <a href="https://www.instagram.com/restgamestudio/" target="_blank"><i class="fab fa-instagram"></i></a>
+        </div>
+    </footer>
+
+    <script>
+        const panels = document.querySelectorAll('.panel');
+        const header = document.getElementById('main-header');
+
+        panels.forEach(panel => {
+            panel.addEventListener('click', function(e) {
+                if (e.target.tagName === 'A' || e.target.closest('a')) return;
+
+                if (this.classList.contains('open')) {
+                    closeAllPanels();
+                } else {
+                    removeActiveClasses();
+                    this.classList.add('open');
+
+                    setTimeout(() => {
+                        this.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }, 300);
+                }
+            });
+        });
+
+        function removeActiveClasses() {
+            panels.forEach(panel => {
+                panel.classList.remove('open');
+            });
+        }
+
+        function closeAllPanels() {
+            removeActiveClasses();
+            header.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    </script>
+
+</body>
+</html>
